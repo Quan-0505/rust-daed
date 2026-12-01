@@ -8,6 +8,7 @@ def run(*args,cwd=None):subprocess.run(args,cwd=cwd,check=True)
 for name,target in [('ui',root),('core',root/'DaeNext')]:
     item=lock[name]
     run('git','clone',item['repository'],str(target))
+    run('git','fetch','origin',item['revision'],cwd=target)
     run('git','checkout','--detach',item['revision'],cwd=target)
 patch=repo/'patches/sticky-ip-full.patch'
 expected=lock['sticky_patch_sha256']
