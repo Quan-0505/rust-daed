@@ -10,7 +10,7 @@ Rust 原生 daed + sticky-ip，基于固定版本的 DaedNext 管理界面和 Da
 
 新增补丁通过 SHA256 锁定，构建包含 direct／代理回归测试。40.4（G5400T）已安装 x86-64-v2/SSE 候选包并完成实机验收。同一地址下载 2 MiB：旧版 direct 总览增量 2,121,106 字节；新版两轮 direct 增量 23,761／148,971 字节（含同期其他业务）；新版 proxy 增量 2,133,717 字节。两条路径均有实际出口日志，回归测试确认 direct TCP 字节不再进入共享总计数。
 
-[完整构建和校验](https://github.com/Quan-0505/rust-daed/actions/runs/47073737120)通过：TCP 55 项通过、1 项基准跳过，BPF 20 项通过，生成两个 DEB 和四个原始 APK。40.4 的账号、节点、订阅、群组及绑定、路由、DNS、全局配置逐项一致；Windows 客户端 UDP／TCP DNS、Google／ChatGPT／Gemini HTTPS、管理页面通过。首次 proxy 对照连接超时，重试下载成功。其余设备尚未升级。
+[完整构建和校验](https://github.com/Quan-0505/rust-daed/actions/runs/47073737120)通过：TCP 55 项通过、1 项基准跳过，BPF 20 项通过，生成两个 DEB 和四个原始 APK。40.4 的账号、节点、订阅、群组及绑定、路由、DNS、全局配置逐项一致；Windows 客户端 UDP／TCP DNS、Google／ChatGPT／Gemini HTTPS、管理页面通过。首次 proxy 对照连接超时，重试下载成功。30.3（i3-8100T）也已安装 AVX2 候选包并通过同条件验收：2 MiB direct 下载的总览增量从 2,125,853 字节降至 18,987 字节（含同期业务），proxy 增量为 2,121,615 字节。原账号、节点、群组、订阅、路由、DNS 和全局配置一致，UDP／TCP DNS、三站 HTTPS 和 WebUI 均通过。其余四台尚未升级。
 
 ## v3.2.2
 
