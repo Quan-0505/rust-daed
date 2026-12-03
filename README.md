@@ -8,7 +8,9 @@ Rust 原生 daed + sticky-ip，基于固定版本的 DaedNext 管理界面和 Da
 
 沿用 v3.2.2 固定源码及兼容补丁，新增用户态 direct TCP 统计修复。direct TCP 保留连接字节日志，从总览上传／下载累计计数中排除；复用中继的 SOCKS／HTTP CONNECT 代理继续计量。UDP 和 DNS 计数口径尚未调整。
 
-新增补丁通过 SHA256 锁定，构建包含 direct／代理回归测试。40.4（G5400T）使用 x86-64-v2/SSE 包，候选包实机结果待补充。
+新增补丁通过 SHA256 锁定，构建包含 direct／代理回归测试。40.4（G5400T）已安装 x86-64-v2/SSE 候选包并完成实机验收。同一地址下载 2 MiB：旧版 direct 总览增量 2,121,106 字节；新版两轮 direct 增量 23,761／148,971 字节（含同期其他业务）；新版 proxy 增量 2,133,717 字节。两条路径均有实际出口日志，回归测试确认 direct TCP 字节不再进入共享总计数。
+
+[完整构建和校验](https://github.com/Quan-0505/rust-daed/actions/runs/47073737120)通过：TCP 55 项通过、1 项基准跳过，BPF 20 项通过，生成两个 DEB 和四个原始 APK。40.4 的账号、节点、订阅、群组及绑定、路由、DNS、全局配置逐项一致；Windows 客户端 UDP／TCP DNS、Google／ChatGPT／Gemini HTTPS、管理页面通过。首次 proxy 对照连接超时，重试下载成功。其余设备尚未升级。
 
 ## v3.2.2
 

@@ -1,6 +1,8 @@
 ## v3.2.3 candidate
 
-Retains v3.2.2 pinned sources and compatibility patches. Excludes direct TCP relay bytes from overview totals while preserving connection logs and shared proxy relay accounting. UDP and DNS accounting are unchanged. The SHA256-pinned patch has native TCP regression coverage. Device validation is pending.
+Retains v3.2.2 pinned sources and compatibility patches. Excludes direct TCP relay bytes from overview totals while preserving connection logs and shared proxy relay accounting. UDP and DNS accounting are unchanged. The SHA256-pinned patch has native TCP regression coverage. The SSE candidate is installed and validated on 40.4 (G5400T). For a 2 MiB payload, the old direct overview increased by 2,121,106 bytes, while two new direct samples increased by 23,761 and 148,971 bytes including concurrent background traffic. The new proxy sample increased by 2,133,717 bytes. Both paths were confirmed in live logs. The initial proxy attempt timed out and the retry succeeded.
+
+The full build passed 55 TCP tests (one ignored benchmark), 20 BPF tests, and package checks. Device accounts, nodes, subscriptions, groups, routing, DNS and global configuration matched the pre-upgrade state. Client UDP/TCP DNS, Google/ChatGPT/Gemini HTTPS and the WebUI passed. Other devices have not been upgraded. [Build and artifacts](https://github.com/Quan-0505/rust-daed/actions/runs/47073737120)
 
 # rust-daed
 
