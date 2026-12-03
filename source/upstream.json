@@ -1,5 +1,5 @@
 {
-  "version": "3.2.2",
+  "version": "3.2.3",
   "ui": {
     "repository": "https://github.com/ksong008/DaedNext.git",
     "revision": "76ad4577501ba327da304c0f520f6fa707594ef8"
@@ -20,5 +20,6 @@
   ],
   "sticky_patch_sha256": "744f772d0170fac4f81b89c1962863f2dd35cab6d3870a0678869e95dfb5e461",
   "sipa_rawip_patch_sha256": "fadb7c1b0f436b3a2794012a128d6743e15d704dba0945a5b2fade6388410462",
-  "bpf_lpm_patch_sha256": "faa42a032e7e266a4ef70650cb5a720020b3f8b5cea02e524eeed09680741d14"
+  "bpf_lpm_patch_sha256": "faa42a032e7e266a4ef70650cb5a720020b3f8b5cea02e524eeed09680741d14",
+  "direct_tcp_traffic_patch_sha256": "1f7e81f35db5bd807554ba2cced1be3d910daacd57e41dfdf880abef07e663a8"
 }

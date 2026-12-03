@@ -1,3 +1,7 @@
+## v3.2.3 candidate
+
+Retains v3.2.2 pinned sources and compatibility patches. Excludes direct TCP relay bytes from overview totals while preserving connection logs and shared proxy relay accounting. UDP and DNS accounting are unchanged. The SHA256-pinned patch has native TCP regression coverage. Device validation is pending.
+
 # rust-daed
 
 Rust-native daed with sticky-ip, pinned DaedNext UI and DaeNext engine.

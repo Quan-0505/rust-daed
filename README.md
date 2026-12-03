@@ -4,6 +4,12 @@ Rust 原生 daed + sticky-ip，基于固定版本的 DaedNext 管理界面和 Da
 
 [English](README.en.md) · [安装包](https://github.com/Quan-0505/rust-daed/releases/latest)
 
+## v3.2.3 候选构建
+
+沿用 v3.2.2 固定源码及兼容补丁，新增用户态 direct TCP 统计修复。direct TCP 保留连接字节日志，从总览上传／下载累计计数中排除；复用中继的 SOCKS／HTTP CONNECT 代理继续计量。UDP 和 DNS 计数口径尚未调整。
+
+新增补丁通过 SHA256 锁定，构建包含 direct／代理回归测试。40.4（G5400T）使用 x86-64-v2/SSE 包，候选包实机结果待补充。
+
 ## v3.2.2
 
 [下载 v3.2.2](https://github.com/Quan-0505/rust-daed/releases/tag/v3.2.2)。固定 DaedNext 界面 `76ad4577501b`、DaeNext 引擎 `d0c477e62617`，包含监听器发布、socket cookie 所有权连续性和回滚处理更新，并保留 sticky-ip、SIPA RAWIP 与 BPF LPM 重试兼容补丁。
