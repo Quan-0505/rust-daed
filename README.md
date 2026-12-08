@@ -4,6 +4,22 @@ Rust 原生 daed + sticky-ip，基于固定版本的 DaedNext 管理界面和 Da
 
 [English](README.en.md) · [安装包](https://github.com/Quan-0505/rust-daed/releases/latest)
 
+## v3.2.4 候选构建
+
+同步上游最新源码并精选移植 `DaedNext-KernelSU`（`v0.1.0-alpha12`）中适用于 Linux/OpenWrt 网关的通用优化：
+
+- **上游源码同步**：DaedNext 界面升至 `12548f7352a0`（Signal 主题、控制台重构、加密 VLESS 传输支持与打包去 `iproute2` 硬依赖），DaeNext 引擎升至 `3d55a5fedb13`（原生 `rtnetlink` 拓扑与陈旧 TC 恢复、空闲加密缓冲与原生堆页回收、内存压力自适应准入、BoringSSL/ML-DSA 更新及原生三档 `RuntimeMapProfile`）。
+- **既有补丁保留**：原有 4 份网关补丁（`sticky-ip-full.patch`、`sipa-rawip.patch`、`bpf-lpm-enomem-retry.patch`、`direct-tcp-traffic-accounting.patch`）在新基线上零冲突应用。
+- **新增 2 份跨平台补丁**（均在 `source/upstream.json` 锁定 SHA-256 并附回归测试）：
+  - `patches/dns-validate-dry-run.patch`（参考 `DaedNext-KernelSU` `1035c16c` / `olicesx/dae@kdae` `096a3d5d`）：`daed validate` 阶段干跑编译 DNS `request`/`response` 路由规则，提前拦截非法出口名称。
+  - `patches/lifecycle-lock-interface-recovery.patch`（参考 `DaedNext-KernelSU` `21858174`）：接口恢复自检、候选构建到激活全程持同一生命周期锁，消除多网卡/PPPoE 切换并发竞态。
+- **架构取舍**：未引入 Android 专属修改，也未硬改 `maps.rs` 砍半容量——`3d55a5fedb13` 已内置 `RuntimeMapProfile`（`low-memory` / `balanced` / `high-performance`）自动覆盖 6 张核心 eBPF 表，兼顾小内存软路由与大内存旁路由。Debian 打包将 `iproute2` 从强制 `Depends` 调整为 `Recommends`。
+- **实机验证状态**：
+  - 已在 `40.4`（Pentium Gold G5400T，Linux `7.4.0-rc3-daed-fleet`，`x86-64-v2/SSE` 包）与 `30.3`（Core i3-8100T，Linux `7.4.0-rc3-daed-fleet`，`x86-64-v3/AVX2` 包）完成完整备份、现网数据库只读 `validate --runtime` 预检与 `dpkg -i` 升级验收：
+  - 两机启动耗时 `937 ms` / `932 ms`，启动后原生堆回收 `89.37 MB` / `89.30 MB`，运行期 RSS 约 `74.0 MiB` / `73.3 MiB`，6 个 eBPF 程序与 14 张 Map 经 `Rust/Aya tcx` 全部正常挂载，日志零报错；
+  - 10 张 SQLite 核心表（账号、节点、订阅、群组、绑定、路由、DNS、全局配置）升级前后哈希完全一致；新版 WebUI 返回 `HTTP 200`；外部 UDP/TCP DNS（国内及海外域名）6/6 通过；百度、Google、ChatGPT、Gemini API 真实 HTTPS 连通与 `daed reload` 热重载均通过；
+  - `50.5`、`50.225`、`40.224`、`30.223` 及 ARM64 平台尚未部署验收。详述见 [source/UPSTREAM-20261208.md](source/UPSTREAM-20261208.md)。
+
 ## v3.2.3 候选构建
 
 沿用 v3.2.2 固定源码及兼容补丁，新增用户态 direct TCP 统计修复。direct TCP 保留连接字节日志，从总览上传／下载累计计数中排除；复用中继的 SOCKS／HTTP CONNECT 代理继续计量。UDP 和 DNS 计数口径尚未调整。
@@ -28,7 +44,7 @@ Rust 原生 daed + sticky-ip，基于固定版本的 DaedNext 管理界面和 Da
 
 访问 `http://设备IP:2023` 创建或使用自己的账号。服务数据保存在 `/etc/daed`，不随安装包分发。Rust 与 [Go KDAE](https://github.com/Quan-0505/daed-kdae) 使用同一程序路径与端口，不能同时运行；切换前备份自己的程序、数据库与设置。
 
-需要 Linux 内核 BTF、TC/eBPF、veth 支持和完整 `ip`/`tc` 工具。安装包格式正确并不代表设备内核具备这些功能。升级和安装测试以发布说明中实际列出的平台为准。
+需要 Linux 内核 BTF、TC/eBPF 与 veth 支持；`ip`/`tc` 在原生 `rtnetlink` 引擎下已转为可选排障工具。安装包格式正确并不代表设备内核具备这些功能。升级和安装测试以发布说明中实际列出的平台为准。
 
 ## 从源码构建
 

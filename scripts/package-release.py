@@ -83,7 +83,7 @@ Version: {version}
 Section: net
 Priority: optional
 Architecture: amd64
-Depends: iproute2 (>= 6.7.0)
+Recommends: iproute2
 Maintainer: rust-daed <noreply@github.com>
 Description: Rust daed console with pinned DaeNext engine
  Bundled upstream WebUI and Rust-native engine with sticky-ip.
