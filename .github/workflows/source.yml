@@ -24,6 +24,9 @@ jobs:
           assert lock['cpu_targets']==['x86-64-v2','x86-64-v3','generic-aarch64']
           assert len(lock['sipa_rawip_patch_sha256'])==64
           assert len(lock['bpf_lpm_patch_sha256'])==64
+          assert len(lock['direct_tcp_traffic_patch_sha256'])==64
+          assert len(lock['dns_validate_patch_sha256'])==64
+          assert len(lock['lifecycle_lock_patch_sha256'])==64
           PY
       - name: Verify exact upstream trees and compatibility patches
         run: python3 scripts/prepare-sources.py "$RUNNER_TEMP/rust-daed-source"

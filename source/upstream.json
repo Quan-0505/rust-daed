@@ -1,12 +1,12 @@
 {
-  "version": "3.2.2",
+  "version": "3.2.4",
   "ui": {
     "repository": "https://github.com/ksong008/DaedNext.git",
-    "revision": "76ad4577501ba327da304c0f520f6fa707594ef8"
+    "revision": "12548f7352a032b806fbcfb3dd33432a62f9fe18"
   },
   "core": {
     "repository": "https://github.com/ksong008/DaeNext.git",
-    "revision": "d0c477e626178d75130f95ef5c6dfe2fcd4a0246"
+    "revision": "3d55a5fedb13119471ed99fd3393bc82c266e510"
   },
   "release_profile": {
     "lto": false,
@@ -20,5 +20,8 @@
   ],
   "sticky_patch_sha256": "744f772d0170fac4f81b89c1962863f2dd35cab6d3870a0678869e95dfb5e461",
   "sipa_rawip_patch_sha256": "fadb7c1b0f436b3a2794012a128d6743e15d704dba0945a5b2fade6388410462",
-  "bpf_lpm_patch_sha256": "faa42a032e7e266a4ef70650cb5a720020b3f8b5cea02e524eeed09680741d14"
+  "bpf_lpm_patch_sha256": "faa42a032e7e266a4ef70650cb5a720020b3f8b5cea02e524eeed09680741d14",
+  "direct_tcp_traffic_patch_sha256": "1f7e81f35db5bd807554ba2cced1be3d910daacd57e41dfdf880abef07e663a8",
+  "dns_validate_patch_sha256": "e604028dd93a60ac3e085e574891b65de9dbe1a8fabbf19322aea0e81c6f5dc1",
+  "lifecycle_lock_patch_sha256": "d1ad2215b497047123146a8608ba456d4d88caf607771405b5979acee778e114"
 }

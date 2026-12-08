@@ -29,3 +29,20 @@ assert hashlib.sha256(lpm_patch.read_bytes()).hexdigest()==expected,'Unexpected 
 run('git','apply','--check',str(lpm_patch),cwd=root/'DaeNext')
 run('git','apply',str(lpm_patch),cwd=root/'DaeNext')
 print('Pinned Rust UI/core, sticky-ip, SIPA RAWIP, and BPF LPM retry patches prepared')
+
+traffic_patch=repo/'patches/direct-tcp-traffic-accounting.patch'
+expected=lock['direct_tcp_traffic_patch_sha256']
+assert hashlib.sha256(traffic_patch.read_bytes()).hexdigest()==expected,'Unexpected direct TCP traffic patch'
+run('git','apply','--check',str(traffic_patch),cwd=root/'DaeNext')
+run('git','apply',str(traffic_patch),cwd=root/'DaeNext')
+dns_validate_patch=repo/'patches/dns-validate-dry-run.patch'
+expected=lock['dns_validate_patch_sha256']
+assert hashlib.sha256(dns_validate_patch.read_bytes()).hexdigest()==expected,'Unexpected DNS validate dry-run patch'
+run('git','apply','--check',str(dns_validate_patch),cwd=root/'DaeNext')
+run('git','apply',str(dns_validate_patch),cwd=root/'DaeNext')
+lifecycle_lock_patch=repo/'patches/lifecycle-lock-interface-recovery.patch'
+expected=lock['lifecycle_lock_patch_sha256']
+assert hashlib.sha256(lifecycle_lock_patch.read_bytes()).hexdigest()==expected,'Unexpected lifecycle lock interface recovery patch'
+run('git','apply','--check',str(lifecycle_lock_patch),cwd=root/'DaeNext')
+run('git','apply',str(lifecycle_lock_patch),cwd=root/'DaeNext')
+print('Direct TCP accounting, DNS dry-run validation, and interface recovery lock patches prepared')

@@ -1,0 +1,101 @@
+diff --git a/crates/dae-daemon/src/daed_product/runtime_manager.rs b/crates/dae-daemon/src/daed_product/runtime_manager.rs
+index 061d3b36..7e5716fa 100644
+--- a/crates/dae-daemon/src/daed_product/runtime_manager.rs
++++ b/crates/dae-daemon/src/daed_product/runtime_manager.rs
+@@ -481,9 +481,29 @@ fn reload_prepared_product_runtime_with_config_content(
+     latency_seed: &[Value],
+     snapshot: Option<&ProductRuntimeApplySnapshot>,
+ ) -> Result<RuntimeStartOutcome, String> {
+-    let _lifecycle = lifecycle
++    let lifecycle_guard = lifecycle
+         .lock()
+         .map_err(|_| "product runtime lifecycle lock poisoned".to_owned())?;
++    activate_prepared_product_runtime(
++        &lifecycle_guard,
++        inner,
++        prepared,
++        config_content,
++        source,
++        latency_seed,
++        snapshot,
++    )
++}
++
++fn activate_prepared_product_runtime(
++    _lifecycle_guard: &std::sync::MutexGuard<'_, ()>,
++    inner: &Arc<Mutex<ProductRuntimeState>>,
++    prepared: PreparedProductRuntime,
++    config_content: Option<Arc<str>>,
++    source: &str,
++    latency_seed: &[Value],
++    snapshot: Option<&ProductRuntimeApplySnapshot>,
++) -> Result<RuntimeStartOutcome, String> {
+     let config = Arc::clone(prepared.config());
+     let desired_identity = prepared.transition_identity();
+     let transition = {
+diff --git a/crates/dae-daemon/src/daed_product/runtime_manager/recovery.rs b/crates/dae-daemon/src/daed_product/runtime_manager/recovery.rs
+index e1daf86f..bd726584 100644
+--- a/crates/dae-daemon/src/daed_product/runtime_manager/recovery.rs
++++ b/crates/dae-daemon/src/daed_product/runtime_manager/recovery.rs
+@@ -142,6 +142,9 @@ fn reload_resident_interface_if_current(
+     request: &ResidentInterfaceRecoveryRequest,
+     state: Option<&Path>,
+ ) -> Result<(), String> {
++    let lifecycle_guard = lifecycle
++        .lock()
++        .map_err(|_| "product runtime lifecycle lock poisoned".to_owned())?;
+     let (config, config_content) = {
+         let inner = inner
+             .lock()
+@@ -174,8 +177,8 @@ fn reload_resident_interface_if_current(
+         )
+     };
+     let prepared = prepare_product_runtime_candidate(config)?;
+-    reload_prepared_product_runtime_with_config_content(
+-        lifecycle,
++    activate_prepared_product_runtime(
++        &lifecycle_guard,
+         inner,
+         prepared,
+         config_content,
+@@ -284,4 +287,40 @@ mod tests {
+             .is_err()
+         );
+     }
++
++    #[test]
++    fn interface_recovery_waits_for_lifecycle_lock_before_reading_state() {
++        let lifecycle = Arc::new(Mutex::new(()));
++        let inner = Arc::new(Mutex::new(ProductRuntimeState::default()));
++        {
++            let mut state = inner.lock().unwrap();
++            state.lifecycle_epoch = 7;
++            state.active_generation = Some("active-generation".to_owned());
++        }
++
++        let guard = lifecycle.lock().unwrap();
++        let lifecycle_for_thread = Arc::clone(&lifecycle);
++        let inner_for_thread = Arc::clone(&inner);
++        let (started_tx, started_rx) = std::sync::mpsc::channel();
++        let handle = thread::spawn(move || {
++            started_tx.send(()).unwrap();
++            reload_resident_interface_if_current(
++                &lifecycle_for_thread,
++                &inner_for_thread,
++                &request(11),
++                None,
++            )
++        });
++
++        started_rx.recv().unwrap();
++        thread::sleep(Duration::from_millis(30));
++        {
++            let mut state = inner.lock().unwrap();
++            state.lifecycle_epoch = 8;
++        }
++        drop(guard);
++
++        let err = handle.join().unwrap().unwrap_err();
++        assert!(err.contains("superseded"), "{err}");
++    }
+ }
