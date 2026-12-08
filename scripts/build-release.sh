@@ -13,6 +13,7 @@ mkdir -p "$out/bin" "$out/geo"
 python3 "$repo/scripts/prepare-sources.py" "$out/ui"
 ui_dir="$out/ui"
 pnpm --dir "$ui_dir" install --frozen-lockfile
+python3 -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); d=json.loads(p.read_text(encoding="utf-8")); d["version"]=sys.argv[2]; p.write_text(json.dumps(d,indent=2)+"\n",encoding="utf-8")' "$ui_dir/apps/web/package.json" "$version"
 pnpm --dir "$ui_dir" build --filter daed
 pnpm --dir "$ui_dir" --filter daed test
 cp -a "$ui_dir/apps/web/dist" "$out/web"
