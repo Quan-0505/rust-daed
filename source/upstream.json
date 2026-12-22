@@ -21,5 +21,38 @@
   "sticky_patch_sha256": "744f772d0170fac4f81b89c1962863f2dd35cab6d3870a0678869e95dfb5e461",
   "sipa_rawip_patch_sha256": "fadb7c1b0f436b3a2794012a128d6743e15d704dba0945a5b2fade6388410462",
   "bpf_lpm_patch_sha256": "faa42a032e7e266a4ef70650cb5a720020b3f8b5cea02e524eeed09680741d14",
-  "direct_tcp_traffic_patch_sha256": "1f7e81f35db5bd807554ba2cced1be3d910daacd57e41dfdf880abef07e663a8"
+  "direct_tcp_traffic_patch_sha256": "1f7e81f35db5bd807554ba2cced1be3d910daacd57e41dfdf880abef07e663a8",
+  "freebsd": {
+    "version": "3.11.0",
+    "core": {
+      "repository": "https://github.com/ksong008/DaeNext.git",
+      "revision": "3d55a5fedb13119471ed99fd3393bc82c266e510",
+      "portable_base_tree": "6e4b276f1946c74888cb1a8374de3d401e299890"
+    },
+    "target_triple": "x86_64-unknown-freebsd",
+    "cpu_target": "x86-64-v2",
+    "patches_sha256": {
+      "portable-base.patch": "ba0e1209b11dab9ab970ec1d13f6b8477e393df584ec8f8235a01eb696c566cc",
+      "freebsd-port.patch": "d09de9e016afc9637f1b235c3db939aaac24fa2960228f07cc630470d8e05456",
+      "transport-resilience.patch": "37a395997ae81191852d6110ff9917b225834ecbebe11cc5d63900d619efbd72",
+      "web-import-refresh.js": "26c961f5c97cbdbd884f184110c04ba6d9367465c933ac576ce9c5775a6d04ac",
+      "web-latency-feedback.js": "9a314d1d1e912b04c8cca4e46343c0fe03ee97c8f39249c844952769c9337f9a"
+    },
+    "freebsd_tun_sha256": {
+      "arp_mac.rs": "33c5533555c9af93588be143665f033b90457b201621ebcd152c62f24fc2335e",
+      "chinaroute.rs": "91f3979ef15aa8fc52779e930f3c0068403fd48185fcad178f31077a9c80bbbb",
+      "egress.rs": "dbc1baf62e78efb0841d77444cb744244872fed5a6917332a502f8e8727ec5b0",
+      "egress_answer.rs": "77611468ae8f671ce85991951b88bdc0a652f9cde566a58f386f7a8cc439f1a5",
+      "egress_discovery.rs": "ad427d7b21a350cd0a99fe52c2f0fdac677608d39bb39a0028b1c9a91eeebd6c",
+      "events.rs": "9fb30d4b53a2cc4979fe310c9c183afedb8e6240c3b5d3173d3a3c5f34e6e498",
+      "l3_udp.rs": "a07f3cfd6894ae2a7a95cae56ef12378f620c0d96d2ffb17d7df5b3d6ba0b7a5",
+      "metrics.rs": "2e51a81a00d5007a2afabbc3fcc29ec2177cb4870246e00ce7a238998f218abb",
+      "mod.rs": "b1012bf8a7f154062253f51e9ba4d85dbdcf51e5b5c584468cec8946d9bb10c8",
+      "pf_direct.rs": "08bc8ef0fb9672274db9d292c1c030674bfdb6f2e01a52b489655c8a340c0d72",
+      "tcp_stack.rs": "bdb6633d52dffbab72e860d2546c600782c9285590d1a9907268be4c57c886ce",
+      "tun_device.rs": "63196d6b3e9ef4c59eedc30b3bbebe92f2d80c4fda27d07c13f5c26bebad86cb",
+      "tun_io.rs": "32bc7abb493eb04594b394f87417f9356d6274b2f079f9d24df20d885b8bac09",
+      "tx_worker.rs": "c529bb1daf91494ad9fbf08c8b4085b6b6c1da31e5e6d0663aa8955944b27625"
+    }
+  }
 }
