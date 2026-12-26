@@ -25,8 +25,10 @@ jobs:
           assert len(lock['sipa_rawip_patch_sha256'])==64
           assert len(lock['bpf_lpm_patch_sha256'])==64
           assert len(lock['direct_tcp_traffic_patch_sha256'])==64
-          assert len(lock['dns_validate_patch_sha256'])==64
-          assert len(lock['lifecycle_lock_patch_sha256'])==64
+          assert len(lock['kdae_sniffing_patch_sha256'])==64
+          assert len(lock['kdae_dns_tc_retry_patch_sha256'])==64
+          assert len(lock['kdae_routing_param_patch_sha256'])==64
+          assert len(lock['kdae_disable_thp_patch_sha256'])==64
           PY
       - name: Verify exact upstream trees and compatibility patches
         run: python3 scripts/prepare-sources.py "$RUNNER_TEMP/rust-daed-source"

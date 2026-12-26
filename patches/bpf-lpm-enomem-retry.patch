@@ -1,5 +1,5 @@
 diff --git a/crates/dae-daemon/src/production_runtime_owner/resident_routing/lpm_batch.rs b/crates/dae-daemon/src/production_runtime_owner/resident_routing/lpm_batch.rs
-index 09f52aa8..b25a2a98 100644
+index 09f52aa..b25a2a9 100644
 --- a/crates/dae-daemon/src/production_runtime_owner/resident_routing/lpm_batch.rs
 +++ b/crates/dae-daemon/src/production_runtime_owner/resident_routing/lpm_batch.rs
 @@ -6,7 +6,7 @@ use std::{io, mem::size_of};
@@ -43,7 +43,7 @@ index 09f52aa8..b25a2a98 100644
 +    pub(super) error: Option<io::Error>,
  }
 diff --git a/crates/dae-daemon/src/production_runtime_owner/resident_routing/maps.rs b/crates/dae-daemon/src/production_runtime_owner/resident_routing/maps.rs
-index ae3a62b3..a68afb82 100644
+index 8b763d8..198a617 100644
 --- a/crates/dae-daemon/src/production_runtime_owner/resident_routing/maps.rs
 +++ b/crates/dae-daemon/src/production_runtime_owner/resident_routing/maps.rs
 @@ -4,6 +4,8 @@ use std::{
@@ -53,9 +53,9 @@ index ae3a62b3..a68afb82 100644
 +    thread,
 +    time::Duration,
  };
-
+ 
  use dae_config::Config;
-@@ -171,35 +173,77 @@ fn create_lpm_map(prefixes: &[IpPrefix]) -> Result<ValidatedRuntimeMapHandle, St
+@@ -225,31 +227,79 @@ pub(super) fn create_lpm_map(
      let one = 1_u32.to_ne_bytes();
      let mut batch_supported = true;
      for chunk in prefixes.chunks(512) {
@@ -64,80 +64,94 @@ index ae3a62b3..a68afb82 100644
 -            match update_lpm_batch(&map, chunk) {
 -                Ok(()) => continue,
 -                Err(error)
-+            let result = update_lpm_batch(&map, chunk);
-+            processed = result.processed;
-+            match result.error {
-+                None => continue,
-+                Some(error)
-                     if matches!(
-                         error.raw_os_error(),
-                         Some(libc::ENOSYS | libc::EINVAL | libc::EOPNOTSUPP)
-                     ) =>
-                 {
-+                    // Unsupported commands may leave the input count untouched;
-+                    // never interpret that as successful progress.
-+                    processed = 0;
-                     batch_supported = false;
-                 }
+-                    if matches!(
+-                        error.raw_os_error(),
+-                        Some(libc::ENOSYS | libc::EINVAL | libc::EOPNOTSUPP)
+-                    ) =>
+-                {
+-                    batch_supported = false;
+-                }
 -                Err(error) => {
-+                Some(error) if error.raw_os_error() == Some(libc::ENOMEM) => {
-+                    // LPM batch updates may commit a prefix of the batch before
-+                    // returning ENOMEM. Continue from the kernel-reported count
-+                    // with scalar updates; this inner map is not published yet.
-+                }
-+                Some(error) if error.raw_os_error().is_none() && processed < chunk.len() => {
-+                    // A successful syscall with a short count is also partial
-+                    // progress; finish the uncommitted suffix through scalars.
-+                }
-+                Some(error) => {
-                     return Err(format!(
-                         "batch update resident LPM trie map failed: {error}"
-                     ));
+-                    return Err(allocation_error(
+-                        "batch update resident LPM trie map failed",
+-                        error,
+-                    ));
++            let mut batch_err = None;
++            for attempt in 0..3 {
++                let result = update_lpm_batch(&map, &chunk[processed..]);
++                processed += result.processed;
++                match result.error {
++                    None => {
++                        batch_err = None;
++                        break;
++                    }
++                    Some(error)
++                        if matches!(
++                            error.raw_os_error(),
++                            Some(libc::ENOSYS | libc::EINVAL | libc::EOPNOTSUPP)
++                        ) =>
++                    {
++                        processed = 0;
++                        batch_supported = false;
++                        batch_err = None;
++                        break;
++                    }
++                    Some(error)
++                        if matches!(error.raw_os_error(), Some(libc::ENOMEM | libc::EAGAIN))
++                            && attempt < 2 =>
++                    {
++                        thread::sleep(Duration::from_millis(5 * (attempt as u64 + 1)));
++                        batch_err = Some(error);
++                    }
++                    Some(error) => {
++                        batch_err = Some(error);
++                        break;
++                    }
                  }
              }
++            if let Some(error) = batch_err {
++                return Err(allocation_error(
++                    "batch update resident LPM trie map failed",
++                    error,
++                ));
++            }
++            if processed >= chunk.len() {
++                continue;
++            }
          }
 -        // Unsupported kernels retain the scalar path. Reapplying a partially
 -        // completed batch is safe: this new inner map has not been published.
 -        for prefix in chunk {
-+        // Unsupported kernels and partial ENOMEM batches continue through the
-+        // scalar path. The count returned by BPF_MAP_UPDATE_BATCH prevents
-+        // needlessly repeating entries already committed by the kernel.
-+        for prefix in chunk.iter().skip(processed) {
++        for prefix in &chunk[processed..] {
              let key = prefix_to_lpm_key(prefix);
 -            map.update_elem_bytes(&key, &one)
-+            update_lpm_elem_with_oom_retry(&map, &key, &one)
-                 .map_err(|err| format!("update resident LPM trie map failed: {err}"))?;
+-                .map_err(|err| allocation_error("update resident LPM trie map failed", err))?;
++            let mut last_err = None;
++            for attempt in 0..3 {
++                match map.update_elem_bytes(&key, &one) {
++                    Ok(()) => {
++                        last_err = None;
++                        break;
++                    }
++                    Err(err)
++                        if matches!(err.raw_os_error(), Some(libc::ENOMEM | libc::EAGAIN))
++                            && attempt < 2 =>
++                    {
++                        thread::sleep(Duration::from_millis(5 * (attempt as u64 + 1)));
++                        last_err = Some(err);
++                    }
++                    Err(err) => {
++                        last_err = Some(err);
++                        break;
++                    }
++                }
++            }
++            if let Some(err) = last_err {
++                return Err(allocation_error(
++                    "update resident LPM trie map failed",
++                    err,
++                ));
++            }
          }
      }
      Ok(map)
- }
-
-+fn update_lpm_elem_with_oom_retry(
-+    map: &ValidatedRuntimeMapHandle,
-+    key: &[u8],
-+    value: &[u8],
-+) -> io::Result<()> {
-+    const MAX_ENOMEM_RETRIES: usize = 8;
-+    const MAX_DELAY: Duration = Duration::from_millis(50);
-+    let mut delay = Duration::from_millis(2);
-+    for attempt in 0..=MAX_ENOMEM_RETRIES {
-+        match map.update_elem_bytes(key, value) {
-+            Ok(()) => return Ok(()),
-+            Err(error)
-+                if error.raw_os_error() == Some(libc::ENOMEM) && attempt < MAX_ENOMEM_RETRIES =>
-+            {
-+                // The kernel refills its per-CPU BPF memory cache asynchronously.
-+                // A short bounded backoff allows that refill to complete without
-+                // turning a transient allocation miss into a failed config load.
-+                thread::sleep(delay);
-+                delay = delay.saturating_mul(2).min(MAX_DELAY);
-+            }
-+            Err(error) => return Err(error),
-+        }
-+    }
-+    unreachable!("bounded ENOMEM retry loop always returns")
-+}
-+
- pub(super) fn prefix_to_lpm_key(prefix: &IpPrefix) -> [u8; 20] {
-     let mut key = [0_u8; 20];
-     let (bytes, bits) = match prefix.addr() {

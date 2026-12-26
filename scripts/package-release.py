@@ -40,6 +40,7 @@ start_service() {
  mkdir -p /etc/daed /tmp/log/daed
  procd_open_instance
  procd_set_param command /usr/bin/daed run -c /etc/daed/ --state /etc/daed/daed.db
+ procd_set_param env DAED_DISABLE_THP=1 DAED_PRODUCT_LOG_DIR=/tmp/log/daed
  procd_set_param respawn
  procd_set_param limits nofile="1048576 1048576"
  procd_close_instance
@@ -99,9 +100,11 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 ''',0o755)
  subprocess.run(['dpkg-deb','--root-owner-group','--build',str(root),str(assets/f'rust-daed_{version}-linux-x86_64_{suffix}.deb')],check=True)
-for platform in ['r2s','r3s','r4s','x86']:
+for platform in ['r2s','r3s','r4s','u60pro','x86']:
  root=out/f'apk-{platform}';root.mkdir(exist_ok=False);payload(root,'daed-amd64-v2' if platform=='x86' else 'daed-arm64')
  put(root,'etc/init.d/daed',init,0o755)
+ if platform=='u60pro':
+  put(root,'usr/share/daed/u60pro-example.dae',(pathlib.Path(__file__).resolve().parents[1]/'source/u60pro-example.dae').read_text(encoding='utf8'),0o640)
  size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
  # This is the legacy v2 tar payload used by the existing SDK conversion workflow.
  put(root,'.PKGINFO',f'''pkgname = rust-daed

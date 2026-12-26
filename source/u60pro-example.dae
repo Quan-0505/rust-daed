@@ -1,0 +1,23 @@
+# U60 Pro (MU5250, Mainline Linux 7.3.9 + OpenWrt 25.12) minimal template
+global {
+  lan_interface: br-lan
+  wan_interface: rmnet_data0
+  log_level: info
+  dial_mode: domain++
+  auto_config_kernel_parameter: true
+  tcp_check_http_method: HEAD
+  tcp_check_url: 'http://cp.cloudflare.com'
+  udp_check_dns: 'dns.google:53,8.8.8.8:53'
+}
+
+routing {
+  # Local, cellular CG-NAT and mesh tunnels bypass proxy directly.
+  dip(224.0.0.0/3, 'ff00::/8') -> direct
+  l4proto(udp) && sport(51820, 46782, 59824) -> must_direct
+  l4proto(udp) && dport(51820, 46782, 59824) -> must_direct
+  dip(10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16) -> must_direct
+  dip(geoip:private) -> must_direct
+  dip(geoip:cn) -> direct
+  domain(geosite:cn) -> direct
+  fallback: proxy
+}
