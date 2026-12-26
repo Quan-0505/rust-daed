@@ -110,6 +110,7 @@ for platform in ['r2s','r3s','r4s','u60pro','x86']:
  luci_dir=pathlib.Path(__file__).resolve().parents[1]/'source/luci'
  put(root,'usr/share/luci/menu.d/luci-app-daed.json',(luci_dir/'menu-luci-app-daed.json').read_text(encoding='utf8'),0o644)
  put(root,'usr/share/rpcd/acl.d/luci-app-daed.json',(luci_dir/'acl-luci-app-daed.json').read_text(encoding='utf8'),0o644)
+ put(root,'www/luci-static/resources/view/daed/console.js',(luci_dir/'view-daed-console.js').read_text(encoding='utf8'),0o644)
  put(root,'www/luci-static/resources/view/daed/index.js',(luci_dir/'view-daed-index.js').read_text(encoding='utf8'),0o644)
  if platform=='u60pro':
   put(root,'usr/share/daed/u60pro-example.dae',(pathlib.Path(__file__).resolve().parents[1]/'source/u60pro-example.dae').read_text(encoding='utf8'),0o640)
@@ -135,6 +136,13 @@ for p in assets.glob('*.deb'):
  level='v3' if 'v3_avx2' in p.name else 'v2';assert (dest/'usr/bin/daed').read_bytes()==(out/'bin'/f'daed-amd64-{level}').read_bytes()
 for p in assets.glob('*.apk'):
  with tarfile.open(p) as t:
-  names=t.getnames();assert not any(n.endswith(('.db','.sqlite','.log')) for n in names)
+  names=set(t.getnames());assert not any(n.endswith(('.db','.sqlite','.log')) for n in names)
+  for required in (
+   'usr/share/daed/web/embed-luci.css',
+   'usr/share/daed/web/embed-luci.js',
+   'usr/share/luci/menu.d/luci-app-daed.json',
+   'www/luci-static/resources/view/daed/console.js',
+  ):
+   assert required in names, f'{p.name} missing {required}'
   assert t.extractfile('usr/bin/daed').read()==(out/'bin'/('daed-amd64-v2' if 'x86' in p.name else 'daed-arm64')).read_bytes()
-print('PASS: six packages, payload hashes match, no device database/configuration files.')
+print('PASS: seven packages (2 deb + 5 apk), payload hashes match, OpenWrt embed assets present, no device database/configuration files.')

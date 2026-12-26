@@ -82,7 +82,7 @@ jobs:
           import hashlib, pathlib
           assets=pathlib.Path("${{ runner.temp }}/rust-daed-release/assets")
           files=sorted(p for p in assets.iterdir() if p.is_file())
-          assert len(files)==6, [p.name for p in files]
+          assert len(files)==7, [p.name for p in files]
           (assets/'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files))
           for p in files:
               assert p.stat().st_size > 100_000, (p.name, p.stat().st_size)

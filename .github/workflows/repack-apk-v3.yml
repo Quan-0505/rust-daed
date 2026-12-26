@@ -50,6 +50,9 @@ jobs:
           - asset: rust-daed-r4s.apk
             sdk_target: rockchip/armv8
             pkgarch: aarch64_generic
+          - asset: rust-daed-u60pro.apk
+            sdk_target: rockchip/armv8
+            pkgarch: aarch64_generic
           - asset: rust-daed-x86.apk
             sdk_target: x86/64
             pkgarch: x86_64
@@ -191,6 +194,10 @@ jobs:
           #!/bin/sh
           [ -n "\$\${IPKG_INSTROOT:-}" ] && exit 0
           mkdir -p /etc/daed /tmp/log/daed
+          rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/ 2>/dev/null || true
+          if [ -x /etc/init.d/rpcd ]; then
+          	/etc/init.d/rpcd reload 2>/dev/null || true
+          fi
           if [ -x /etc/init.d/daed ]; then
           	/etc/init.d/daed enable 2>/dev/null || true
           	/etc/init.d/daed restart 2>/dev/null || true
@@ -260,6 +267,10 @@ jobs:
           fi
           if [ "${HAS_WEB:-0}" = 1 ]; then
             test -s verify/usr/share/daed/web/index.html
+            test -s verify/usr/share/daed/web/embed-luci.css
+            test -s verify/usr/share/daed/web/embed-luci.js
+            test -s verify/usr/share/luci/menu.d/luci-app-daed.json
+            test -s verify/www/luci-static/resources/view/daed/console.js
             diff -qr prebuilt/usr/share/daed/web verify/usr/share/daed/web
           fi
           file verify/usr/bin/daed

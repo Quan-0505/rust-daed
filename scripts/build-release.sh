@@ -18,6 +18,7 @@ python3 -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); d=json.loads(p
 pnpm --dir "$ui_dir" build --filter daed
 pnpm --dir "$ui_dir" --filter daed test
 cp -a "$ui_dir/apps/web/dist" "$out/web"
+python3 "$repo/scripts/inject-openwrt-embed.py" "$out/web"
 cd "$ui_dir/DaeNext"
 # rust-toolchain.toml selects the compiler independently of the runner default.
 release_toolchain=$(rustup show active-toolchain | awk '{print $1}')
