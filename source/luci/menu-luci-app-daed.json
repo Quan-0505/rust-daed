@@ -7,7 +7,7 @@
 			"path": "daed/index"
 		},
 		"depends": {
-			"acl": [ "luci-mod-system" ]
+			"acl": [ "luci-mod-system-init" ]
 		}
 	}
 }
