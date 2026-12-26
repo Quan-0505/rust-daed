@@ -53,6 +53,10 @@ post='''#!/bin/sh
 set -e
 [ -n "${IPKG_INSTROOT:-}" ] && exit 0
 mkdir -p /etc/daed /tmp/log/daed
+rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/ 2>/dev/null || true
+if [ -x /etc/init.d/rpcd ]; then
+ /etc/init.d/rpcd reload 2>/dev/null || true
+fi
 if [ -x /etc/init.d/daed ]; then
  /etc/init.d/daed enable 2>/dev/null || true
  /etc/init.d/daed restart 2>/dev/null || true
@@ -103,6 +107,10 @@ fi
 for platform in ['r2s','r3s','r4s','u60pro','x86']:
  root=out/f'apk-{platform}';root.mkdir(exist_ok=False);payload(root,'daed-amd64-v2' if platform=='x86' else 'daed-arm64')
  put(root,'etc/init.d/daed',init,0o755)
+ luci_dir=pathlib.Path(__file__).resolve().parents[1]/'source/luci'
+ put(root,'usr/share/luci/menu.d/luci-app-daed.json',(luci_dir/'menu-luci-app-daed.json').read_text(encoding='utf8'),0o644)
+ put(root,'usr/share/rpcd/acl.d/luci-app-daed.json',(luci_dir/'acl-luci-app-daed.json').read_text(encoding='utf8'),0o644)
+ put(root,'www/luci-static/resources/view/daed/index.js',(luci_dir/'view-daed-index.js').read_text(encoding='utf8'),0o644)
  if platform=='u60pro':
   put(root,'usr/share/daed/u60pro-example.dae',(pathlib.Path(__file__).resolve().parents[1]/'source/u60pro-example.dae').read_text(encoding='utf8'),0o640)
  size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())

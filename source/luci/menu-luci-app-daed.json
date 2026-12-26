@@ -1,0 +1,13 @@
+{
+	"admin/services/daed": {
+		"title": "Rust DAED",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "daed/index"
+		},
+		"depends": {
+			"acl": [ "luci-app-daed" ]
+		}
+	}
+}
