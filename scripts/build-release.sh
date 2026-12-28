@@ -31,7 +31,7 @@ for level in v2 v3; do
   if [[ ",$targets," == *",$level,"* ]]; then
     DAE_DAEMON_VERSION="$DAE_DAEMON_VERSION" \
     CARGO_TARGET_DIR="$cache-$level" RUSTFLAGS="-C target-feature=+crt-static -C target-cpu=x86-64-$level" \
-      cargo build --locked --release -p dae-daemon --bin daed --target x86_64-unknown-linux-gnu
+      cargo build --locked --release -p daemon --bin daed --target x86_64-unknown-linux-gnu
     cp "$cache-$level/x86_64-unknown-linux-gnu/release/daed" "$out/bin/daed-amd64-$level"
   fi
 done
@@ -41,7 +41,7 @@ if [[ ",$targets," == *",arm64,"* ]]; then
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++ \
   AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar \
-  cargo build --locked --release -p dae-daemon --bin daed --target aarch64-unknown-linux-gnu
+  cargo build --locked --release -p daemon --bin daed --target aarch64-unknown-linux-gnu
   cp "$cache-arm64/aarch64-unknown-linux-gnu/release/daed" "$out/bin/daed-arm64"
 fi
 for kind in geoip geosite; do

@@ -1,10 +1,10 @@
-diff --git a/crates/dae-resident-tcp/src/direct.rs b/crates/dae-resident-tcp/src/direct.rs
-index a66af3f..de9740f 100644
---- a/crates/dae-resident-tcp/src/direct.rs
-+++ b/crates/dae-resident-tcp/src/direct.rs
-@@ -12,7 +12,7 @@ pub use dae_resident_transport::{DirectTcpConnection, open_direct_tcp_connection
- use dae_resident_core::ResidentStopSignal;
- use dae_resident_core::{ResidentDataplaneMetrics, SharedResidentStopSignal};
+diff --git a/crates/resident/tcp/src/direct.rs b/crates/resident/tcp/src/direct.rs
+index d323f7aab..6e45ed7de 100644
+--- a/crates/resident/tcp/src/direct.rs
++++ b/crates/resident/tcp/src/direct.rs
+@@ -12,7 +12,7 @@ use lifecycle::TcpRelayResourceProfile;
+ use lifecycle::ResidentStopSignal;
+ use lifecycle::{ResidentDataplaneMetrics, SharedResidentStopSignal};
  
 -use super::relay_raw_tcp_streams_with_buffer_size;
 +use super::duplex_relay::relay_raw_tcp_streams_with_accounting;
@@ -57,10 +57,10 @@ index a66af3f..de9740f 100644
          inbound,
          direct,
          stop,
-diff --git a/crates/dae-resident-tcp/src/direct_sniffing.rs b/crates/dae-resident-tcp/src/direct_sniffing.rs
-index 8392fe6..16affa9 100644
---- a/crates/dae-resident-tcp/src/direct_sniffing.rs
-+++ b/crates/dae-resident-tcp/src/direct_sniffing.rs
+diff --git a/crates/resident/tcp/src/direct_sniffing.rs b/crates/resident/tcp/src/direct_sniffing.rs
+index 8392fe65d..16affa95c 100644
+--- a/crates/resident/tcp/src/direct_sniffing.rs
++++ b/crates/resident/tcp/src/direct_sniffing.rs
 @@ -1,4 +1,5 @@
  use super::*;
 +use super::direct::relay_tcp_unmetered_async;
@@ -85,10 +85,10 @@ index 8392fe6..16affa9 100644
      Ok(move || {
          direct_tcp_finished_event(
              peer,
-diff --git a/crates/dae-resident-tcp/src/duplex_relay/raw_tcp.rs b/crates/dae-resident-tcp/src/duplex_relay/raw_tcp.rs
-index 99bcaec..cb7f3fb 100644
---- a/crates/dae-resident-tcp/src/duplex_relay/raw_tcp.rs
-+++ b/crates/dae-resident-tcp/src/duplex_relay/raw_tcp.rs
+diff --git a/crates/resident/tcp/src/duplex_relay/raw_tcp.rs b/crates/resident/tcp/src/duplex_relay/raw_tcp.rs
+index 99bcaec7f..cb7f3fb6d 100644
+--- a/crates/resident/tcp/src/duplex_relay/raw_tcp.rs
++++ b/crates/resident/tcp/src/duplex_relay/raw_tcp.rs
 @@ -190,7 +190,7 @@ impl RawTcpRelayDriver {
          cx: &mut Context<'_>,
          inbound: &mut TokioTcpStream,
@@ -142,10 +142,10 @@ index 99bcaec..cb7f3fb 100644
  ) -> Result<DirectTcpRelayStats, String> {
      let mut driver = RawTcpRelayDriver::with_buffer_size(stats, buffer_size);
      let mut stop_listener = stop.listener();
-diff --git a/crates/dae-resident-tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs b/crates/dae-resident-tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
-index 6517e1e..87322b8 100644
---- a/crates/dae-resident-tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
-+++ b/crates/dae-resident-tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
+diff --git a/crates/resident/tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs b/crates/resident/tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
+index 6517e1e67..87322b837 100644
+--- a/crates/resident/tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
++++ b/crates/resident/tcp/tests/unit/duplex_relay/raw_tcp/reclaim.rs
 @@ -20,7 +20,7 @@ async fn raw_tcp_poll_keeps_upload_accounted_when_download_write_fails() {
      let metrics = ResidentDataplaneMetrics::default();
  

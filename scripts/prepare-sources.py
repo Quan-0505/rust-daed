@@ -43,7 +43,7 @@ def normalized_text(path):
     return path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
-assert normalized_text(root / "DaeNext/crates/dae-outbound-core/src/sticky.rs") == normalized_text(
+assert normalized_text(root / "DaeNext/crates/outbound/dialer/src/sticky.rs") == normalized_text(
     repo / "source/sticky.rs"
 )
 print("Pinned Rust v3.3.0 UI/core and all 8 patches prepared successfully")

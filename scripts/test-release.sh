@@ -20,7 +20,7 @@ unshare --mount --net --fork bash -ec '
  mount -t bpf bpf /sys/fs/bpf
  ip link set lo up
  cd "$RUST_RELEASE_OUTPUT/ui/DaeNext"
- cargo test --locked --offline --release --target x86_64-unknown-linux-gnu -p dae-outbound-core --lib
- cargo test --locked --offline --release --target x86_64-unknown-linux-gnu -p dae-daemon --test service_contract --test daed_product --test reload_owner_handoff -- --test-threads=1
+ cargo test --locked --offline --release --target x86_64-unknown-linux-gnu -p dialer --lib
+ cargo test --locked --offline --release --target x86_64-unknown-linux-gnu -p daemon --test service_contract --test daed_product --test reload_owner_handoff -- --test-threads=1
  python3 "$RUST_RELEASE_REPO/scripts/validate-api.py" --binary "$RUST_RELEASE_OUTPUT/bin/daed-amd64-v2" --web "$RUST_RELEASE_OUTPUT/web" --report "$RUST_RELEASE_OUTPUT/api-report.json"
 '

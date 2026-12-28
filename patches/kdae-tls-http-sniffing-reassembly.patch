@@ -1,7 +1,7 @@
-diff --git a/crates/dae-sniffing/src/http.rs b/crates/dae-sniffing/src/http.rs
-index 1573de5..5eb9abf 100644
---- a/crates/dae-sniffing/src/http.rs
-+++ b/crates/dae-sniffing/src/http.rs
+diff --git a/crates/platform/sniffing/src/http.rs b/crates/platform/sniffing/src/http.rs
+index d097649aa..78598553c 100644
+--- a/crates/platform/sniffing/src/http.rs
++++ b/crates/platform/sniffing/src/http.rs
 @@ -13,6 +13,9 @@ pub fn sniff_http_host(data: &[u8]) -> Result<&str, SniffingError> {
  
      let search = &data[..data.len().min(12)];
@@ -39,10 +39,34 @@ index 1573de5..5eb9abf 100644
 +        assert_eq!(sniff_http(b"ZZ"), Err(SniffingError::NotApplicable));
 +    }
 +}
-diff --git a/crates/dae-sniffing/src/tls.rs b/crates/dae-sniffing/src/tls.rs
-index f58acb5..9cbf49a 100644
---- a/crates/dae-sniffing/src/tls.rs
-+++ b/crates/dae-sniffing/src/tls.rs
+diff --git a/crates/platform/sniffing/src/lib.rs b/crates/platform/sniffing/src/lib.rs
+index 2d4f0b1da..55af9974f 100644
+--- a/crates/platform/sniffing/src/lib.rs
++++ b/crates/platform/sniffing/src/lib.rs
+@@ -19,7 +19,18 @@ pub use packet::{
+ };
+ 
+ pub fn sniff_tcp(data: &[u8]) -> Result<String, SniffingError> {
+-    sniff_tcp_cow(data).map(Cow::into_owned)
++    match sniff_tls(data) {
++        Ok(domain) => return Ok(normalize_domain(&domain)),
++        Err(SniffingError::NotApplicable) => {}
++        Err(SniffingError::NeedMore) => {
++            return Err(SniffingError::Message(
++                "sniffing error: need more: sniffing error: not applicable: context deadline exceeded"
++                    .to_owned(),
++            ));
++        }
++        Err(err) => return Err(err),
++    }
++    sniff_http_host(data).map(normalize_domain)
+ }
+ 
+ pub fn sniff_tcp_cow(data: &[u8]) -> Result<Cow<'_, str>, SniffingError> {
+diff --git a/crates/platform/sniffing/src/tls.rs b/crates/platform/sniffing/src/tls.rs
+index f58acb5b1..9cbf49aee 100644
+--- a/crates/platform/sniffing/src/tls.rs
++++ b/crates/platform/sniffing/src/tls.rs
 @@ -7,13 +7,104 @@ const TLS_EXTENSION_SERVER_NAME_TYPE_HOST_NAME: u8 = 0;
  const VERSION_TLS_1_0: [u8; 2] = [0x03, 0x01];
  const VERSION_TLS_1_2: [u8; 2] = [0x03, 0x03];
@@ -238,27 +262,3 @@ index f58acb5..9cbf49a 100644
 +        assert_eq!(sniff_tls(&huge), Err(SniffingError::NotApplicable));
 +    }
 +}
-diff --git a/crates/dae-sniffing/src/lib.rs b/crates/dae-sniffing/src/lib.rs
-index bad9602..c614167 100644
---- a/crates/dae-sniffing/src/lib.rs
-+++ b/crates/dae-sniffing/src/lib.rs
-@@ -19,7 +19,18 @@ pub use stream::TcpSniffBuffer;
- pub use tls::{sniff_tls, sniff_tls_sni};
- 
- pub fn sniff_tcp(data: &[u8]) -> Result<String, SniffingError> {
--    sniff_tcp_cow(data).map(Cow::into_owned)
-+    match sniff_tls(data) {
-+        Ok(domain) => return Ok(normalize_domain(&domain)),
-+        Err(SniffingError::NotApplicable) => {}
-+        Err(SniffingError::NeedMore) => {
-+            return Err(SniffingError::Message(
-+                "sniffing error: need more: sniffing error: not applicable: context deadline exceeded"
-+                    .to_owned(),
-+            ));
-+        }
-+        Err(err) => return Err(err),
-+    }
-+    sniff_http_host(data).map(normalize_domain)
- }
- 
- pub fn sniff_tcp_cow(data: &[u8]) -> Result<Cow<'_, str>, SniffingError> {

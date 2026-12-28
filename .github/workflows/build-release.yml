@@ -70,14 +70,14 @@ jobs:
 
       - name: Test sticky-ip, direct TCP, DNS dry-run, and interface recovery regressions
         run: |
-          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dae-outbound-core sticky
-          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dae-resident-tcp --lib
-          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dae-daemon --lib config_validate::tests
-          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dae-daemon --lib runtime_manager::recovery::tests
+          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dialer sticky
+          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p tcp --lib
+          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p daemon --lib config_validate::tests
+          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p daemon --lib runtime_manager::recovery::tests
 
       - name: Test BPF parser and verify package contents
         run: |
-          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p dae-ebpf-program --lib
+          cargo test --manifest-path "$RUNNER_TEMP/rust-daed-release/ui/DaeNext/Cargo.toml" --locked -p program --lib
           python3 - <<'PY'
           import hashlib, pathlib
           assets=pathlib.Path("${{ runner.temp }}/rust-daed-release/assets")

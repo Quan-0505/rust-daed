@@ -1,8 +1,8 @@
-diff --git a/crates/dae-ebpf-program/src/packet.rs b/crates/dae-ebpf-program/src/packet.rs
-index bc4ef7c9..e67135e1 100644
---- a/crates/dae-ebpf-program/src/packet.rs
-+++ b/crates/dae-ebpf-program/src/packet.rs
-@@ -535,3 +535,77 @@ pub unsafe fn build_sock_tuple(info: *const ParsedPacket, tuple: *mut BpfSockTup
+diff --git a/crates/ebpf/program/src/packet.rs b/crates/ebpf/program/src/packet.rs
+index 1b0d5a057..99a833326 100644
+--- a/crates/ebpf/program/src/packet.rs
++++ b/crates/ebpf/program/src/packet.rs
+@@ -570,3 +570,77 @@ pub(super) unsafe fn write_sock_tuple(
          }
      }
  }
@@ -80,11 +80,11 @@ index bc4ef7c9..e67135e1 100644
 +    }
 +}
 +
-diff --git a/crates/dae-ebpf-program/src/programs.rs b/crates/dae-ebpf-program/src/programs.rs
-index 24115764..57ef88b8 100644
---- a/crates/dae-ebpf-program/src/programs.rs
-+++ b/crates/dae-ebpf-program/src/programs.rs
-@@ -45,5 +45,6 @@ pub extern "C" fn tproxy_wan_egress_l2(ctx: *mut __sk_buff) -> i32 {
+diff --git a/crates/ebpf/program/src/programs.rs b/crates/ebpf/program/src/programs.rs
+index e80f3f777..449ac8606 100644
+--- a/crates/ebpf/program/src/programs.rs
++++ b/crates/ebpf/program/src/programs.rs
+@@ -45,7 +45,8 @@ pub extern "C" fn tproxy_wan_egress_l2(ctx: *mut __sk_buff) -> i32 {
  #[unsafe(no_mangle)]
  #[unsafe(link_section = "classifier/wan_egress_l3")]
  pub extern "C" fn tproxy_wan_egress_l3(ctx: *mut __sk_buff) -> i32 {
@@ -92,3 +92,5 @@ index 24115764..57ef88b8 100644
 +    let link_h_len = unsafe { crate::packet::detect_wan_egress_l3_link_h_len(ctx) };
 +    crate::tproxy::wan_egress(ctx, link_h_len)
  }
+ 
+ #[unsafe(no_mangle)]

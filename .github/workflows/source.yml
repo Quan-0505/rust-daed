@@ -35,4 +35,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test Rust eBPF packet offset selection
         working-directory: ${{ runner.temp }}/rust-daed-source/DaeNext
-        run: cargo test --locked -p dae-ebpf-program --lib
+        run: cargo test --locked -p program --lib

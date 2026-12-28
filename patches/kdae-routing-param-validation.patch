@@ -1,7 +1,7 @@
-diff --git a/crates/dae-resident-dataplane/src/host_routing_plan/compile.rs b/crates/dae-resident-dataplane/src/host_routing_plan/compile.rs
-index 42b498e..052cd06 100644
---- a/crates/dae-resident-dataplane/src/host_routing_plan/compile.rs
-+++ b/crates/dae-resident-dataplane/src/host_routing_plan/compile.rs
+diff --git a/crates/resident/dataplane/src/host_routing_plan/compile.rs b/crates/resident/dataplane/src/host_routing_plan/compile.rs
+index b52ba7d2d..a7284e84d 100644
+--- a/crates/resident/dataplane/src/host_routing_plan/compile.rs
++++ b/crates/resident/dataplane/src/host_routing_plan/compile.rs
 @@ -64,10 +64,18 @@ fn add_function_match_sets(
          }
          "ip" | "sip" | "mac" => {
@@ -113,8 +113,8 @@ index 42b498e..052cd06 100644
 +            let text = format!(
 +                "global {{}}\nrouting {{\n  {name}({key}: {val}) -> direct\n  fallback: direct\n}}\n"
 +            );
-+            let sections = dae_config::parser::parse_config(&text).expect("valid syntax");
-+            let config = dae_config::schema::build_config(&sections).expect("valid schema");
++            let sections = config::parser::parse_config(&text).expect("valid syntax");
++            let config = config::schema::build_config(&sections).expect("valid schema");
 +            let err = match build_routing_plan(&config) {
 +                Ok(_) => panic!("named key must be rejected for {name}"),
 +                Err(err) => err,
