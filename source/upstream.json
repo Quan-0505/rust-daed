@@ -1,12 +1,12 @@
 {
-  "version": "3.3.2",
+  "version": "3.8.0",
   "ui": {
     "repository": "https://github.com/ksong008/DaedNext.git",
-    "revision": "ad55c1a89d6f92694e5b292f17ae3675bb2ecddc"
+    "revision": "eac4b64d6d7f8f9fe52c1add6aa8e09edec1685f"
   },
   "core": {
     "repository": "https://github.com/ksong008/DaeNext.git",
-    "revision": "fe88e4580f5b36a8ea65199eea07ef7d396dbc5f"
+    "revision": "abab9a6178b84f53b38c094405f8cea382eba649"
   },
   "release_profile": {
     "lto": false,
